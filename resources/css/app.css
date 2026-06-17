@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Brunersburg Board palette — parchment, barn, pasture */
+    --color-board-parchment: oklch(0.97 0.014 95);
+    --color-board-cork: oklch(0.78 0.06 70);
+    --color-barn: oklch(0.47 0.13 28);
+    --color-pasture: oklch(0.52 0.11 150);
+}
+
+/* Shared form field styling */
+@layer components {
+    .field {
+        @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-pasture focus:ring-2 focus:ring-pasture/30;
+    }
+}
+
+/* Corkboard texture for the landing hero */
+.bg-corkboard {
+    background-color: var(--color-board-cork);
+    background-image:
+        radial-gradient(oklch(0 0 0 / 0.06) 1px, transparent 1px),
+        radial-gradient(oklch(0 0 0 / 0.04) 1px, transparent 1px);
+    background-size: 14px 14px, 14px 14px;
+    background-position: 0 0, 7px 7px;
+}
+
+/* Pinned-note paper for board cards */
+.paper {
+    background-color: var(--color-board-parchment);
+    box-shadow:
+        0 1px 0 oklch(1 0 0 / 0.6) inset,
+        0 8px 20px -12px oklch(0 0 0 / 0.4);
+}

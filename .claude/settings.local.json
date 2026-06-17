@@ -1,0 +1,10 @@
+{
+  "enabledMcpjsonServers": [
+    "laravel-boost"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(php artisan *)"
+    ]
+  }
+}
