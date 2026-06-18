@@ -99,6 +99,13 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        'invites' => [
+            'provider' => 'users',
+            'table' => env('AUTH_INVITE_TOKEN_TABLE', 'invite_tokens'),
+            'expire' => 60 * 48, // New members have 48 hours to set their password.
+            'throttle' => 0,
+        ],
     ],
 
     /*

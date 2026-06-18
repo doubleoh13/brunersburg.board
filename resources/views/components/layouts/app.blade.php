@@ -24,7 +24,7 @@
                         Messages
                     </a>
                     <span class="hidden text-white/40 sm:inline">|</span>
-                    <span class="hidden text-white/80 sm:inline">{{ auth()->user()->name }}</span>
+                    <a href="{{ route('profile.edit') }}" class="hidden font-medium text-white/80 transition hover:text-white sm:inline">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"

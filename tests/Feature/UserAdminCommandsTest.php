@@ -1,39 +1,75 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\AccountInvitation;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 
-test('user:create creates a user and the credentials authenticate', function () {
+test('user:create invites a user with a magic link by default', function () {
+    Notification::fake();
+
     $this->artisan('user:create', ['name' => 'Casey', 'email' => 'casey@example.com'])
-        ->expectsQuestion('Password', 'secret123')
+        ->expectsOutputToContain('/set-password/')
         ->assertSuccessful();
 
     $this->assertDatabaseHas('users', ['name' => 'Casey', 'email' => 'casey@example.com']);
-    expect(Auth::validate(['email' => 'casey@example.com', 'password' => 'secret123']))->toBeTrue();
+
+    $user = User::query()->where('email', 'casey@example.com')->first();
+    Notification::assertSentTo($user, AccountInvitation::class);
 });
 
-test('user:create prompts for every field when no arguments are given', function () {
+test('user:create does not prompt for a password when inviting', function () {
+    Notification::fake();
+
     $this->artisan('user:create')
         ->expectsQuestion('Name', 'Riley')
         ->expectsQuestion('Email', 'riley@example.com')
-        ->expectsQuestion('Password', 'secret123')
         ->assertSuccessful();
 
     $this->assertDatabaseHas('users', ['email' => 'riley@example.com']);
+});
+
+test('an invited user can set their password through the magic link', function () {
+    Notification::fake();
+
+    $this->artisan('user:create', ['name' => 'Pat', 'email' => 'pat@example.com'])
+        ->assertSuccessful();
+
+    $user = User::query()->where('email', 'pat@example.com')->first();
+
+    Notification::assertSentTo($user, AccountInvitation::class, function ($notification) use ($user) {
+        $this->post('/set-password', [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'chosen-password-123',
+            'password_confirmation' => 'chosen-password-123',
+        ])->assertRedirect(route('login'));
+
+        return true;
+    });
+
+    expect(Auth::validate(['email' => 'pat@example.com', 'password' => 'chosen-password-123']))->toBeTrue();
+});
+
+test('user:create --password sets a password directly and the credentials authenticate', function () {
+    $this->artisan('user:create', ['name' => 'Casey', 'email' => 'casey@example.com', '--password' => true])
+        ->expectsQuestion('Password', 'secret123')
+        ->assertSuccessful();
+
+    expect(Auth::validate(['email' => 'casey@example.com', 'password' => 'secret123']))->toBeTrue();
 });
 
 test('user:create rejects a duplicate email', function () {
     User::factory()->create(['email' => 'taken@example.com']);
 
     $this->artisan('user:create', ['name' => 'Dupe', 'email' => 'taken@example.com'])
-        ->expectsQuestion('Password', 'secret123')
         ->assertFailed();
 
     expect(User::query()->where('email', 'taken@example.com')->count())->toBe(1);
 });
 
-test('user:create rejects a password shorter than eight characters', function () {
-    $this->artisan('user:create', ['name' => 'Shorty', 'email' => 'shorty@example.com'])
+test('user:create --password rejects a password shorter than eight characters', function () {
+    $this->artisan('user:create', ['name' => 'Shorty', 'email' => 'shorty@example.com', '--password' => true])
         ->expectsQuestion('Password', 'short')
         ->assertFailed();
 

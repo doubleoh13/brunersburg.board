@@ -18,6 +18,12 @@
                 <p class="mt-1 text-sm text-stone-500">Members only — sign in to the farm board.</p>
             </div>
 
+            @if (session('status'))
+                <div class="mb-4 rounded-md border border-pasture/30 bg-pasture/10 px-3 py-2 text-sm font-medium text-pasture">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="mb-4 rounded-md border border-barn/30 bg-barn/10 px-3 py-2 text-sm text-barn">
                     {{ $errors->first() }}
@@ -35,7 +41,10 @@
                 </div>
 
                 <div>
-                    <label for="password" class="mb-1 block text-sm font-medium text-stone-700">Password</label>
+                    <div class="mb-1 flex items-center justify-between">
+                        <label for="password" class="block text-sm font-medium text-stone-700">Password</label>
+                        <a href="{{ route('password.request') }}" class="text-xs font-medium text-pasture hover:underline">Forgot password?</a>
+                    </div>
                     <input id="password" name="password" type="password"
                            required autocomplete="current-password"
                            class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-pasture focus:ring-2 focus:ring-pasture/30">
