@@ -25,6 +25,7 @@ rsync -az --delete \
   --exclude='.git/' --exclude='.ddev/' --exclude='.idea/' --exclude='.agents/' \
   --exclude='.codex/' --exclude='.claude/' --exclude='node_modules/' --exclude='vendor/' \
   --exclude='.env' --exclude='storage/' --exclude='database/*.sqlite*' \
+  --exclude='bootstrap/cache/' \
   --exclude='Caddyfile' --exclude='public/hot' --exclude='deploy.sh' \
   -e 'ssh -o BatchMode=yes' \
   ./ "${SSH_USER}@${SERVER}:${APP}/"
