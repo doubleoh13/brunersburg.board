@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Post;
+use App\Models\Thread;
 use App\Models\User;
 use App\Notifications\AccountInvitation;
 use Illuminate\Support\Facades\Auth;
@@ -98,4 +100,65 @@ test('user:list shows existing users', function () {
     $this->artisan('user:list')
         ->expectsOutputToContain('visible@example.com')
         ->assertSuccessful();
+});
+
+test('user:delete --force removes an existing user', function () {
+    User::factory()->create(); // keep another user around
+    $user = User::factory()->create(['email' => 'gone@example.com']);
+
+    $this->artisan('user:delete', ['email' => 'gone@example.com', '--force' => true])
+        ->assertSuccessful();
+
+    $this->assertDatabaseMissing('users', ['email' => 'gone@example.com']);
+});
+
+test('user:delete cascades the user\'s threads and posts', function () {
+    User::factory()->create();
+    $user = User::factory()->create(['email' => 'author@example.com']);
+    $thread = Thread::factory()->create(['user_id' => $user->id]);
+    $post = Post::factory()->create(['user_id' => $user->id, 'thread_id' => $thread->id]);
+
+    $this->artisan('user:delete', ['email' => 'author@example.com', '--force' => true])
+        ->assertSuccessful();
+
+    $this->assertDatabaseMissing('threads', ['id' => $thread->id]);
+    $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+});
+
+test('user:delete asks for confirmation and aborts on no', function () {
+    User::factory()->create();
+    $user = User::factory()->create(['email' => 'keep@example.com']);
+
+    $this->artisan('user:delete', ['email' => 'keep@example.com'])
+        ->expectsConfirmation('Permanently delete this user?', 'no')
+        ->assertSuccessful();
+
+    $this->assertDatabaseHas('users', ['email' => 'keep@example.com']);
+});
+
+test('user:delete proceeds when confirmed', function () {
+    User::factory()->create();
+    User::factory()->create(['email' => 'bye@example.com']);
+
+    $this->artisan('user:delete', ['email' => 'bye@example.com'])
+        ->expectsConfirmation('Permanently delete this user?', 'yes')
+        ->assertSuccessful();
+
+    $this->assertDatabaseMissing('users', ['email' => 'bye@example.com']);
+});
+
+test('user:delete fails for an unknown email', function () {
+    User::factory()->create();
+
+    $this->artisan('user:delete', ['email' => 'ghost@example.com', '--force' => true])
+        ->assertFailed();
+});
+
+test('user:delete refuses to remove the only remaining user', function () {
+    $user = User::factory()->create(['email' => 'solo@example.com']);
+
+    $this->artisan('user:delete', ['email' => 'solo@example.com', '--force' => true])
+        ->assertFailed();
+
+    $this->assertDatabaseHas('users', ['email' => 'solo@example.com']);
 });
